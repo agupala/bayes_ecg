@@ -1,0 +1,78 @@
+services:
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile.jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      - JUPYTER_TOKEN=bayes
+    depends_on:
+      - postgres
+    networks:
+      - bayes_network
+
+  dagster:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+      - dagster_data:/opt/dagster/dagster_home
+    command: dagster dev -h 0.0.0.0 -p 3000 -f src/dagster_orchestration/definitions.py
+    environment:
+      - DAGSTER_HOME=/opt/dagster/dagster_home
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bayes_network
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: bayes_user
+      POSTGRES_PASSWORD: bayes_password
+      POSTGRES_DB: dagster
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bayes_user -d dagster"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bayes_network
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+    environment:
+      - MLFLOW_BACKEND_STORE_URI=sqlite:///mlruns/mlflow.db
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/app/mlruns
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bayes_network
+
+networks:
+  bayes_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  dagster_data:

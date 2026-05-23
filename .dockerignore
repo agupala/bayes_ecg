@@ -1,0 +1,17 @@
+.git
+.gitignore
+.dockerignore
+.env
+.venv
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints
+.DS_Store
+
+# Evitar copiar volúmenes locales y datos pesados al construir la imagen
+data/
+mlruns/
+postgres_data/
+dagster_data/

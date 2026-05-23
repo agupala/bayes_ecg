@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.env
+.venv
+venv/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Docker / Local Data Volumes
+postgres_data/
+dagster_data/
+mlruns/
+data/
+
+# Mac OS
+.DS_Store
